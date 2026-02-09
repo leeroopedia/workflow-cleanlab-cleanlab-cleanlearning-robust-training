@@ -1,0 +1,64 @@
+# CleanLearning Robust Training - Default Configuration
+# =====================================================
+
+# Dataset settings
+dataset:
+  name: "iris"              # One of: iris, breast_cancer, digits, synthetic
+  test_size: 0.2            # Fraction of data for testing
+  random_state: 42
+
+  # Settings for synthetic dataset only
+  synthetic:
+    n_samples: 500
+    n_features: 20
+    n_classes: 3
+
+# Noise injection settings (for demonstration/experimentation)
+noise:
+  rate: 0.2                 # Fraction of training labels to corrupt (0.0 = no noise)
+  random_state: 42
+
+# Classifier settings
+classifier:
+  type: "logistic_regression"  # One of: logistic_regression, gradient_boosting, random_forest
+  params:
+    # LogisticRegression params
+    logistic_regression:
+      solver: "lbfgs"
+      max_iter: 1000
+      C: 1.0
+
+    # GradientBoostingClassifier params
+    gradient_boosting:
+      n_estimators: 100
+      max_depth: 3
+      learning_rate: 0.1
+
+    # RandomForestClassifier params
+    random_forest:
+      n_estimators: 100
+      max_depth: null
+
+# CleanLearning settings
+clean_learning:
+  cv_n_folds: 5             # Number of cross-validation folds
+  seed: 42                  # Random seed for CV splits
+  verbose: true             # Print progress messages
+  low_memory: false          # Batched detection for large datasets
+
+  # kwargs passed to cleanlab.filter.find_label_issues
+  find_label_issues_kwargs:
+    filter_by: "prune_by_noise_rate"   # Filtering strategy
+    # Options: prune_by_noise_rate, prune_by_class, both,
+    #          confident_learning, predicted_neq_given,
+    #          low_normalized_margin, low_self_confidence
+
+  # kwargs passed to cleanlab.rank.get_label_quality_scores
+  label_quality_scores_kwargs:
+    method: "self_confidence"  # Scoring method
+    # Options: self_confidence, normalized_margin, confidence_weighted_entropy
+
+# Logging
+logging:
+  level: "INFO"             # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  log_file: null            # Optional path to log file
